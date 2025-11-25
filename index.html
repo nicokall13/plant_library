@@ -1,0 +1,101 @@
+<!-- Sinun täytyy:
+1. Hakea kasvit API:sta (GET /plants)
+2. Näyttää jokainen kasvi omana korttina
+
+Vähimmäisvaatimukset:
+- Hae kaikki kasvit
+- Luo jokaiselle kasville oma kortti (div)
+- Näytä kortissa: nimi, laji, sijainti, kastelutiheys, huomiot
+- Käytä CSS:ää että kortit näyttävät "hyvältä" -->
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kasvilista</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .card h2 {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+    }
+
+    .info {
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .notes {
+      margin-top: 10px;
+      padding: 8px;
+      background: #f0f0f0;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Kasvilista</h1>
+
+  <div id="grid" class="grid"></div>
+
+  <script>
+    async function lataaKasvit() {
+      const grid = document.getElementById("grid");
+
+      try {
+        const res = await fetch("http://localhost:3000/plants");
+        const plants = await res.json();
+
+        plants.forEach(plant => {
+          const card = document.createElement("div");
+          card.className = "card";
+
+          card.innerHTML = `
+            <h2>${plant.name}</h2>
+            <div class="info"><strong>Laji:</strong> ${plant.species || ""}</div>
+            <div class="info"><strong>Sijainti:</strong> ${plant.location || ""}</div>
+            <div class="info"><strong>Kastelutiheys:</strong> ${plant.watering_frequency || ""}</div>
+            <div class="info"><strong>Note:</strong> ${plant.notes || ""}</div>
+          `;
+
+          grid.appendChild(card);
+        });
+
+      } catch (err) {
+        grid.innerHTML = "<p>Virhe kasvien latauksessa.</p>";
+        console.error(err);
+      }
+    }
+
+    lataaKasvit();
+  </script>
+
+</body>
+</html>
